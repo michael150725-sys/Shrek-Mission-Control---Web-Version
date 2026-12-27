@@ -74,7 +74,7 @@ export default function NewsDashboard() {
   const stories = rollup?.stories ?? [];
   const top = stories[0];
   const developing = stories.slice(1, 5);
-  const more = stories.slice(5, 25);
+  const more = stories.slice(5, 12); // 7 max; the rest live in each outlet tile below
 
   return (
     <div className="stack">
