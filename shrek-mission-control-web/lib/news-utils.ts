@@ -130,21 +130,31 @@ async function fetchOne(source: Source): Promise<SourceResult> {
   try {
     const xml = await fetchFeedXml(feedUrl);
     const feed = await parser.parseString(xml);
-    const items = (feed.items ?? []).slice(0, 15).map(
-      (item) =>
-        ({
-          sourceId: source.id,
-          sourceName: source.name,
-          sourceHomepage: source.homepage,
-          title: item.title?.trim() || "Untitled",
-          link: item.link?.trim() || source.homepage,
-          publishedAt: item.isoDate || item.pubDate,
-          summary: truncate(
-            stripHtml(item.contentSnippet || item.content || item.description || ""),
-          ),
-          image: undefined,
-        }) satisfies NewsItem,
-    );
+    const cleanTitle = (raw?: string) => {
+      const t = raw?.trim() || "Untitled";
+      if (!source.viaGoogleNews) return t;
+      const cut = t.lastIndexOf(" - ");
+      return cut > 10 ? t.slice(0, cut).trim() : t;
+    };
+    const cutoff = source.viaGoogleNews ? Date.now() - 30 * 86400000 : 0;
+    const items = (feed.items ?? [])
+      .filter((item) => !cutoff || new Date(item.isoDate || item.pubDate || 0).getTime() >= cutoff)
+      .slice(0, 15)
+      .map(
+        (item) =>
+          ({
+            sourceId: source.id,
+            sourceName: source.name,
+            sourceHomepage: source.homepage,
+            title: cleanTitle(item.title),
+            link: item.link?.trim() || source.homepage,
+            publishedAt: item.isoDate || item.pubDate,
+            summary: source.viaGoogleNews
+              ? ""
+              : truncate(stripHtml(item.contentSnippet || item.content || item.description || "")),
+            image: undefined,
+          }) satisfies NewsItem,
+      );
     return { id: source.id, name: source.name, ok: true, count: items.length, items };
   } catch (error) {
     console.warn(`Feed failed for ${source.name}:`, error);

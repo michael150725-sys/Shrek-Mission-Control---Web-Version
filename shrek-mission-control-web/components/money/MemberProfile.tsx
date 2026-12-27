@@ -86,7 +86,7 @@ export default function MemberProfile({ id }: { id: string }) {
           {data.links.map((l, i) => (
             <span key={l.href}>
               {i ? " · " : ""}
-              <a href={l.href} target="_blank" rel="noopener noreferrer">
+              <a className="ext" href={l.href} target="_blank" rel="noopener noreferrer">
                 {l.label}
               </a>
             </span>
@@ -149,7 +149,7 @@ export default function MemberProfile({ id }: { id: string }) {
             </p>
             <p className="meta small">
               Trade data via{" "}
-              <a href="https://www.bargo.ai" target="_blank" rel="noopener noreferrer">
+              <a className="ext" href="https://www.bargo.ai" target="_blank" rel="noopener noreferrer">
                 Bargo
               </a>
               , from official House Clerk and Senate disclosure filings.

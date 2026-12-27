@@ -30,7 +30,20 @@ export async function getJson<T>(url: string, headers: Record<string, string> = 
   return (await res.json()) as T;
 }
 
-export async function getText(url: string, headers: Record<string, string> = {}): Promise<string> {
-  const res = await request(url, headers);
+export async function getText(url: string, headers: Record<string, string> = {}, timeoutMs?: number): Promise<string> {
+  const res = await request(url, headers, timeoutMs);
   return await res.text();
+}
+
+// Some public sites turn away unfamiliar clients. These headers look like an ordinary browser.
+export const BROWSER_HEADERS: Record<string, string> = {
+  "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+  accept: "text/csv,text/plain,text/html;q=0.9,*/*;q=0.8",
+  "accept-language": "en-US,en;q=0.9",
+};
+
+// Error text that is safe to log: never includes the address.
+export function errorCode(err: unknown): string {
+  if (err instanceof HttpError) return `http_${err.status}`;
+  return err instanceof Error ? err.message.slice(0, 60) : "unknown";
 }

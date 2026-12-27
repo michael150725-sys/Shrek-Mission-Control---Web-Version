@@ -12,7 +12,7 @@ export default function MoneyPage() {
         <h2>Who is trading, who is paying, and who holds the wealth</h2>
         <p className="meta small">
           Sources: stock trades via{" "}
-          <a href="https://www.bargo.ai" target="_blank" rel="noopener noreferrer">
+          <a className="ext" href="https://www.bargo.ai" target="_blank" rel="noopener noreferrer">
             Bargo
           </a>{" "}
           (from House Clerk and Senate filings), campaign money from the Federal Election Commission, wealth shares from the Federal Reserve through FRED, debt from the U.S. Treasury.

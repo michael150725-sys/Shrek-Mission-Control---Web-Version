@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorCode } from "@/lib/fm/http";
 import { loadLegislators } from "@/lib/fm/legislators";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,8 @@ export async function GET() {
         chamber: l.chamber,
       })),
     });
-  } catch {
+  } catch (err) {
+    console.error("money/legislators failed:", errorCode(err));
     return NextResponse.json({ error: "unavailable" }, { status: 502 });
   }
 }

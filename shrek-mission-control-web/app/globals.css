@@ -395,8 +395,8 @@ h4.story-title { font-size: 1.1rem; line-height: 1.35; font-family: var(--font-h
 
 
 /* ---------- Military ---------- */
-.back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.9rem; width: fit-content; }
-.back-link:hover { color: var(--accent); }
+.back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-size: 0.95rem; font-weight: 600; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+.back-link:hover { text-decoration-thickness: 2.5px; }
 .toolbar-right.wrap { flex-wrap: wrap; }
 .check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
 .check input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
@@ -509,8 +509,9 @@ html[data-mode="light"] .wealth { --viz-1: #257de0; --viz-2: #f47230; --viz-3: #
 .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7rem; }
 .board-list li { display: flex; gap: 0.7rem; align-items: baseline; }
 .rank { font-family: var(--font-mono); color: var(--muted); min-width: 1.2rem; }
-.board-name { font-weight: 600; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); }
-.board-name:hover { border-bottom-color: var(--accent); }
+.board-name { font-weight: 600; color: var(--accent); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.board-name::after { content: " \203A"; }
+.board-name:hover { text-decoration-thickness: 2.5px; }
 .member-search { position: relative; margin-left: auto; min-width: 14rem; }
 .search-pop { position: absolute; z-index: 20; right: 0; left: 0; top: calc(100% + 4px); margin: 0; padding: 0.3rem; list-style: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
 .search-pop a { display: block; padding: 0.4rem 0.5rem; border-radius: 6px; color: var(--text); text-decoration: none; }
@@ -538,3 +539,15 @@ html[data-mode="light"] .wealth { --viz-1: #257de0; --viz-2: #f47230; --viz-3: #
 }
 .wealth svg { max-width: 860px; margin: 0 auto; }
 .wealth .chart-tip { top: 2rem; }
+
+/* Links that must read as clickable: accent color, underline, and an arrow on outside links. */
+a.ext { color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a.ext[target="_blank"]::after { content: " \2197"; font-weight: 400; }
+a.ext:hover { text-decoration-thickness: 2.5px; }
+a.ext:focus-visible, .board-name:focus-visible, .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.search-pop a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.exec-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+.exec-facts { margin: 0.6rem 0; display: grid; gap: 0.6rem; }
+.exec-facts dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.exec-facts dd { margin: 0; }
+.exec .card { border: 1px solid var(--border); }
