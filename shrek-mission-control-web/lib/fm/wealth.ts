@@ -27,7 +27,31 @@ export function parseFredCsv(text: string): WealthPoint[] {
   return out;
 }
 
+// FRED's official data API (api.stlouisfed.org) is meant for servers and answers from Vercel when the
+// public website drops the connection. It needs a free key in FRED_API_KEY.
+export function parseFredJson(text: string): WealthPoint[] {
+  const data = JSON.parse(text) as { observations?: { date: string; value: string }[] };
+  const out: WealthPoint[] = [];
+  for (const o of data.observations ?? []) {
+    const v = Number(o.value);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(o.date) && o.value !== "." && Number.isFinite(v)) {
+      out.push({ date: o.date, value: Math.round(v * 10) / 10 });
+    }
+  }
+  return out;
+}
+
 async function fetchSeries(id: string): Promise<WealthPoint[]> {
+  const key = process.env.FRED_API_KEY;
+  if (key) {
+    try {
+      const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${encodeURIComponent(key)}&file_type=json&observation_start=1989-01-01`;
+      const pts = parseFredJson(await getText(url, { accept: "application/json" }, 25000));
+      if (pts.length >= 4) return pts;
+    } catch (err) {
+      console.error(`FRED API ${id} failed: ${errorCode(err)}`);
+    }
+  }
   const urls = [
     `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=1989-01-01`,
     `https://fred.stlouisfed.org/data/${id}.txt`,

@@ -30,6 +30,7 @@ The whole site sits behind a shared passcode. Visitors without a valid session c
 | `CRON_SECRET` | Optional. Any long random string. Lets the daily snapshot and money jobs run on a schedule |
 | `FEC_API_KEY` | Optional. Free key from api.data.gov. Without it a shared demo key is used |
 | `BARGO_API_KEY` | Optional but recommended. Free key from bargo.ai for congressional trades |
+| `FRED_API_KEY` | Free key from fredaccount.stlouisfed.org/apikeys. Needed for the wealth chart because the public FRED site refuses connections from Vercel |
 | `FINNHUB_API_KEY` | Optional. Free key from finnhub.io for the market pills |
 | `NEXT_PUBLIC_REFRESH_SECONDS` | Optional, defaults to 900 |
 
