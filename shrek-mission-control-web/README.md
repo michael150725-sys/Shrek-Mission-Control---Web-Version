@@ -76,3 +76,8 @@ Caching: outside responses are cached in memory and in the Supabase table fm_cac
 ## Time zone
 
 Daily snapshots and the coverage heat strip use U.S. Eastern time (America/New_York), including daylight saving changes. The snapshot job runs at 04:30 UTC, which is 11:30 PM or 12:30 AM Eastern, and labels the snapshot with the Eastern day that just ended.
+
+## Breaking now and PAC money
+
+- The dashboard has a "Breaking now" box at the top. It reads `/api/rollup?hours=6`, shows the newest stories first, and the Last hour tab filters that list in the browser. It re-checks every 3 minutes while the page is open. No new keys or storage.
+- Follow the Money has a "top 5 by PAC money" table (House and Senate) and each member page lists their top PAC donors. Both come from the FEC and use the existing `FEC_API_KEY`. Cached 12 hours; the daily money cron pre-warms the top 5 list.

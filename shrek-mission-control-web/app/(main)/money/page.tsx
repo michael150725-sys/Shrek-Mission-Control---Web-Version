@@ -1,5 +1,6 @@
 import Executive from "@/components/money/Executive";
 import Leaderboard from "@/components/money/Leaderboard";
+import PacLeaders from "@/components/money/PacLeaders";
 import WealthChart from "@/components/money/WealthChart";
 
 export const metadata = { title: "Follow the Money | AngryMaleVet Mission Control" };
@@ -22,6 +23,11 @@ export default function MoneyPage() {
       <section className="card">
         <h3 className="sub-h">Congress: most active stock traders</h3>
         <Leaderboard />
+      </section>
+
+      <section className="card">
+        <h3 className="sub-h">Congress: top 5 by PAC money</h3>
+        <PacLeaders />
       </section>
 
       <section className="card">

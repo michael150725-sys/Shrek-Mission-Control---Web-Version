@@ -568,3 +568,11 @@ a.ext:focus-visible, .board-name:focus-visible, .back-link:focus-visible { outli
 /* Resources */
 .resource-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
 .resource-list li { display: grid; gap: 0.1rem; }
+
+/* Breaking now + PAC money */
+.breaking-row { display: grid; gap: 4px; }
+.breaking-flags { display: flex; gap: 6px; min-height: 0; }
+.breaking-flags:empty { display: none; }
+.breaking-new { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 700; }
+.pac-bar { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--border, rgba(128,128,128,.25)); max-width: 220px; }
+.pac-bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }

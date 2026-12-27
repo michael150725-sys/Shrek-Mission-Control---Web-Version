@@ -3,6 +3,7 @@ import { getBargoMembers, getRecentTradeCount } from "@/lib/fm/bargo";
 import { loadLegislators } from "@/lib/fm/legislators";
 import { getQuotes, hasQuoteKey } from "@/lib/fm/quotes";
 import { getDebt } from "@/lib/fm/treasury";
+import { getPacLeaders } from "@/lib/fm/pac";
 import { getWealth } from "@/lib/fm/wealth";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export async function GET(request: NextRequest) {
     ["debt", getDebt],
     ["members", getBargoMembers],
     ["recentTrades", getRecentTradeCount],
+    ["pacLeaders", getPacLeaders],
   ];
   if (hasQuoteKey()) jobs.push(["quotes", getQuotes]);
   const results: Record<string, boolean> = {};

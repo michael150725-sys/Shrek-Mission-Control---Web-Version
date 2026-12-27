@@ -28,6 +28,8 @@ type Profile = {
           cycles: { year: number; receipts: number | null; disbursements: number | null; cashOnHand: number | null; individual: number | null; committees: number | null; coverageEnd: string | null; report: string | null }[];
           employers: { employer: string; total: number; count: number }[];
           employerYear: number | null;
+          pacs?: { name: string; kind: string; parent: string | null; total: number; gifts: number }[];
+          pacYear?: number | null;
           usingDemoKey: boolean;
         };
       }
@@ -207,6 +209,39 @@ export default function MemberProfile({ id }: { id: string }) {
                   ))}
                 </ul>
                 <p className="meta small">Itemized contributions only (over $200), grouped by the employer donors reported. Blank, retired, and self-employed entries are left out.</p>
+              </>
+            ) : null}
+            {data.fec.summary.pacs?.length ? (
+              <>
+                <h4 className="sub-h">Top PAC donors, {data.fec.summary.pacYear}</h4>
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>PAC</th>
+                        <th>Type</th>
+                        <th>Given</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.fec.summary.pacs.map((p) => (
+                        <tr key={p.name}>
+                          <td>
+                            {p.name}
+                            {p.parent ? <span className="meta small"> (connected to {p.parent})</span> : null}
+                          </td>
+                          <td>{p.kind}</td>
+                          <td>
+                            {money(p.total)} <span className="meta small">({p.gifts} gifts)</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="meta small">
+                  Direct PAC gifts to this member&apos;s campaign, itemized filings only, so small gifts can be missing. A &quot;Corporate&quot; PAC is funded by that company&apos;s employees and executives, not its treasury. Top 8 shown. Gifts from the member&apos;s own joint fundraising committees are left out.
+                </p>
               </>
             ) : null}
             <p className="meta small">

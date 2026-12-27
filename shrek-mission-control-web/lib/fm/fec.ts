@@ -25,6 +25,62 @@ export type FecCycle = {
   report: string | null;
 };
 
+export type PacDonor = {
+  name: string;
+  kind: string; // Corporate, Labor, Trade association, Membership group, Cooperative, or Leadership or other PAC
+  parent: string | null; // the company or group behind a connected PAC
+  total: number;
+  gifts: number;
+};
+
+// The two-year cycle to show: the latest one that has real data. From July of an election year
+// that is the year itself, before that it is the one before.
+export function latestCycle(now: Date = new Date()): number {
+  const y = now.getUTCFullYear();
+  if (y % 2 === 1) return y - 1;
+  return now.getUTCMonth() >= 6 ? y : y - 2;
+}
+
+type SchedARow = {
+  contribution_receipt_amount?: number;
+  contributor_id?: string;
+  contributor_name?: string;
+  contributor?: { organization_type_full?: string | null; affiliated_committee_name?: string | null };
+};
+
+export function pacKind(orgType: string | null | undefined): string {
+  const t = (orgType ?? "").toLowerCase();
+  if (t.startsWith("corporation")) return "Corporate";
+  if (t.startsWith("labor")) return "Labor";
+  if (t.startsWith("trade")) return "Trade association";
+  if (t.startsWith("membership")) return "Membership group";
+  if (t.startsWith("cooperative")) return "Cooperative";
+  return "Leadership or other PAC";
+}
+
+// Adds up itemized PAC gifts by PAC and keeps the biggest. FEC returns one row per gift.
+export function aggregatePacs(rows: SchedARow[], keep = 8): PacDonor[] {
+  const byPac = new Map<string, PacDonor>();
+  for (const r of rows) {
+    const name = r.contributor_name?.trim();
+    const amount = r.contribution_receipt_amount ?? 0;
+    if (!name || !(amount > 0)) continue;
+    const key = r.contributor_id || name;
+    const parentRaw = r.contributor?.affiliated_committee_name?.trim() ?? "";
+    const cur = byPac.get(key) ?? {
+      name,
+      kind: pacKind(r.contributor?.organization_type_full),
+      parent: parentRaw && parentRaw.toUpperCase() !== "NONE" ? parentRaw : null,
+      total: 0,
+      gifts: 0,
+    };
+    cur.total += amount;
+    cur.gifts += 1;
+    byPac.set(key, cur);
+  }
+  return [...byPac.values()].sort((a, b) => b.total - a.total).slice(0, keep);
+}
+
 export type FecSummary = {
   candidateId: string;
   committeeId: string | null;
@@ -32,6 +88,8 @@ export type FecSummary = {
   cycles: FecCycle[];
   employers: { employer: string; total: number; count: number }[];
   employerYear: number | null;
+  pacs: PacDonor[];
+  pacYear: number | null;
   usingDemoKey: boolean;
 };
 
@@ -62,7 +120,7 @@ export function pickCandidateId(fecIds: string[], chamber: "house" | "senate"): 
 }
 
 export const getFecSummary = (candidateId: string) =>
-  cached<FecSummary>(`fec:${candidateId}`, 12 * 3600, async () => {
+  cached<FecSummary>(`fec2:${candidateId}`, 12 * 3600, async () => {
     const totals = await get<TotalsRes>(`/candidate/${candidateId}/totals/`, {
       sort: "-candidate_election_year",
       per_page: 4,
@@ -104,6 +162,26 @@ export const getFecSummary = (candidateId: string) =>
       // Totals are the main event. Donor detail is a bonus and can fail on its own.
     }
 
+    // Direct PAC gifts only (form line 11C). Transfers from the candidate's own joint fundraising
+    // committees are a different line and are left out on purpose.
+    let pacs: PacDonor[] = [];
+    let pacYear: number | null = null;
+    try {
+      if (committeeId && employerYear) {
+        const rows = await get<{ results?: SchedARow[] }>("/schedules/schedule_a/", {
+          committee_id: committeeId,
+          two_year_transaction_period: employerYear,
+          line_number: "F3-11C",
+          sort: "-contribution_receipt_amount",
+          per_page: 100,
+        });
+        pacs = aggregatePacs(rows.results ?? []);
+        pacYear = employerYear;
+      }
+    } catch {
+      // Same as above: the PAC list is a bonus.
+    }
+
     return {
       candidateId,
       committeeId,
@@ -111,6 +189,8 @@ export const getFecSummary = (candidateId: string) =>
       cycles,
       employers,
       employerYear,
+      pacs,
+      pacYear,
       usingDemoKey: !process.env.FEC_API_KEY,
     };
   });
