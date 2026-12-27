@@ -1,18 +1,16 @@
-import ComingSoon from "@/components/ComingSoon";
+import ResourceList from "@/components/ResourceList";
 
 export const metadata = { title: "Resources | AngryMaleVet Mission Control" };
 
 export default function ResourcesPage() {
   return (
-    <ComingSoon
-      title="Resources"
-      blurb="Primary sources and tools for independent reporting."
-      items={[
-        "Founding documents: Constitution, Declaration, Bill of Rights, Federalist Papers",
-        "Primary sources: Congress.gov, Federal Register, Supreme Court, CRS, GAO, CBO, FOIA",
-        "Military and veterans: VA, DoD, DD214 requests, DVIDS footage",
-        "Verification, fact-checking, and journalism ethics and legal help",
-      ]}
-    />
+    <div className="stack">
+      <section className="card accent-card">
+        <p className="eyebrow">Resources</p>
+        <h2>Primary sources and tools for independent reporting</h2>
+        <p className="meta small">Every link goes to the original agency or publisher and opens in a new tab.</p>
+      </section>
+      <ResourceList />
+    </div>
   );
 }

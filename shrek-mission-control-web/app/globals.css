@@ -551,3 +551,20 @@ a.ext:focus-visible, .board-name:focus-visible, .back-link:focus-visible { outli
 .exec-facts dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .exec-facts dd { margin: 0; }
 .exec .card { border: 1px solid var(--border); }
+
+/* Studio */
+.studio-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.8rem; }
+.studio-item { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: start; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+.studio-item:last-child { border-bottom: none; }
+.studio-pick input { width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; }
+.studio-body { display: grid; gap: 0.3rem; min-width: 0; }
+.studio-body textarea, .studio-card textarea { resize: vertical; }
+.studio-card { display: grid; gap: 0.35rem; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.studio-select { width: auto; padding: 0.4rem 0.5rem; font-size: 0.88rem; }
+.studio-cols { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.brief-box { white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; font-size: 0.9rem; font-family: inherit; margin: 0.8rem 0; }
+@media (max-width: 640px) { .studio-item { grid-template-columns: auto 1fr; } .studio-item > .btn { grid-column: 2; width: fit-content; } }
+
+/* Resources */
+.resource-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
+.resource-list li { display: grid; gap: 0.1rem; }

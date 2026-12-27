@@ -69,6 +69,26 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
+// Saves or clears the note on a pin (used by the Studio story board).
+export async function PATCH(request: NextRequest) {
+  if (!request.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json({ error: "bad_request" }, { status: 415 });
+  }
+  const db = getSupabase();
+  if (!db) return notReady();
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
+  const link = validLink(clip(body.link, 2000));
+  if (!link || typeof body.note !== "string") return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  const { error } = await db.from("pins").update({ note: clip(body.note, 2000) || null }).eq("link", link);
+  if (error) return NextResponse.json({ error: "storage_error" }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
+
 export async function DELETE(request: NextRequest) {
   const db = getSupabase();
   if (!db) return notReady();

@@ -6,7 +6,7 @@ A private news and research dashboard. Next.js 16 (App Router), deployed on Verc
 
 - Dashboard: 24-hour rollup ranked by how many outlets cover a story (no AI), with numbered source links, plus per-outlet headline feeds from 8 outlets and a pin button on every article
 - Military: situation cards (Iran, Cuba, Russia/Ukraine, Israel/Gaza, Taiwan Strait/China) that follow a story by keyword, each with a running assessment, a dated notes log, a coverage trend, a day-by-day timeline, and a 60-day heat strip. Below them, topic feeds: U.S. Conflicts, International, Intelligence Community, Veterans & Benefits, Policy
-- Follow the Money, Studio, Resources: placeholders for upcoming builds
+- Follow the Money, Studio (story board, brief builder, ideas and calendar, corrections log) and Resources (curated source links, edit lib/resources.ts)
 
 ## Themes
 
