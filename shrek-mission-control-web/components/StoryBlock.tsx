@@ -13,7 +13,17 @@ function ago(value?: string) {
   return hrs < 24 ? `${hrs} hr ago` : `${Math.round(hrs / 24)} d ago`;
 }
 
-export default function StoryBlock({ story, size }: { story: Story; size: "top" | "mid" | "small" }) {
+export default function StoryBlock({
+  story,
+  size,
+  actions,
+  situationId,
+}: {
+  story: Story;
+  size: "top" | "mid" | "small";
+  actions?: React.ReactNode;
+  situationId?: string;
+}) {
   const lead = story.outlets[0];
   const Heading = size === "top" ? "h3" : "h4";
   return (
@@ -33,8 +43,11 @@ export default function StoryBlock({ story, size }: { story: Story; size: "top" 
           {story.latest ? ` · ${ago(story.latest)}` : ""}
         </p>
       </div>
-      <PinButton
+      <div className="story-actions">
+        {actions}
+        <PinButton
         item={{
+          situationId,
           link: lead.link,
           title: lead.title,
           sourceId: lead.sourceId,
@@ -42,7 +55,8 @@ export default function StoryBlock({ story, size }: { story: Story; size: "top" 
           summary: lead.summary,
           publishedAt: lead.publishedAt,
         }}
-      />
+        />
+      </div>
     </div>
   );
 }

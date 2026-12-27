@@ -12,6 +12,7 @@ export type Pin = {
   published_at: string | null;
   pinned_at: string;
   note: string | null;
+  situation_id?: string | null;
 };
 
 export type PinInput = {
@@ -21,6 +22,7 @@ export type PinInput = {
   sourceName?: string;
   summary?: string;
   publishedAt?: string;
+  situationId?: string;
 };
 
 type PinsContextValue = {
@@ -83,6 +85,7 @@ export default function PinsProvider({ children }: { children: React.ReactNode }
             published_at: input.publishedAt ?? null,
             pinned_at: new Date().toISOString(),
             note: null,
+            situation_id: input.situationId ?? null,
           },
           ...cur,
         ]);

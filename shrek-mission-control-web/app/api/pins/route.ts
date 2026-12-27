@@ -23,7 +23,7 @@ export async function GET() {
   if (!db) return notReady();
   const { data, error } = await db
     .from("pins")
-    .select("id, link, title, source_id, source_name, summary, published_at, pinned_at, note")
+    .select("id, link, title, source_id, source_name, summary, published_at, pinned_at, note, situation_id")
     .order("pinned_at", { ascending: false })
     .limit(500);
   if (error) return NextResponse.json({ error: "storage_error" }, { status: 500 });
@@ -59,6 +59,9 @@ export async function POST(request: NextRequest) {
     summary: clip(body.summary, 1000),
     published_at: publishedAt,
   };
+
+  const sid = typeof body.situationId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.situationId) ? body.situationId : null;
+  if (sid) (row as Record<string, unknown>).situation_id = sid;
 
   // Upsert on link so pinning twice never creates a duplicate. A saved note is left untouched.
   const { error } = await db.from("pins").upsert(row, { onConflict: "link" });

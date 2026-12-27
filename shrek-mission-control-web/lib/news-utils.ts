@@ -1,5 +1,6 @@
 import Parser from "rss-parser";
 import { NEWS_SOURCES, SOURCE_MAP } from "./sources";
+import { MILITARY_SOURCES, type FeedSource } from "./military-sources";
 import { NewsItem } from "./types";
 
 const parser = new Parser({
@@ -60,7 +61,7 @@ const FAIL_TTL_MS = 60 * 1000;
 const cache = new Map<string, { at: number; result: SourceResult }>();
 const inflight = new Map<string, Promise<SourceResult>>();
 
-type Source = (typeof NEWS_SOURCES)[number];
+type Source = FeedSource;
 
 const FIXTURE_STORIES: { titles: string[]; summary: string }[] = [
   { titles: ["Senate passes stopgap spending bill to avert government shutdown", "US Senate passes stopgap bill averting government shutdown", "Senate approves stopgap spending bill, averting shutdown at deadline", "Stopgap spending bill passes Senate to avert government shutdown"], summary: "The chamber voted late in the evening after weeks of negotiation over funding levels and policy riders." },
@@ -73,11 +74,34 @@ const FIXTURE_STORIES: { titles: string[]; summary: string }[] = [
   { titles: ["Ukraine reports overnight drone attacks on energy sites"], summary: "Officials said air defenses intercepted most of the incoming drones." },
 ];
 
+const MILITARY_FIXTURE = [
+  "Pentagon weighs new carrier deployment as Iran tensions rise",
+  "Veterans Affairs expands burn pit benefits eligibility",
+  "Ukraine says Russian drones hit energy sites overnight",
+  "NDAA conference text adds pay raise for junior enlisted troops",
+  "CIA director testifies on intelligence community budget",
+  "Taiwan reports increased Chinese military flights near the strait",
+  "Cuba blackout deepens as fuel shipments stall",
+  "Army to cut aging helicopter fleet under new modernization plan",
+];
+
 function fixtureItems(source: Source): NewsItem[] {
   // Development only: lets the layout be checked without network access.
   const now = Date.now();
   const idx = NEWS_SOURCES.findIndex((s) => s.id === source.id);
   const out: NewsItem[] = [];
+  if (idx < 0) {
+    const m = MILITARY_SOURCES.findIndex((s) => s.id === source.id);
+    return MILITARY_FIXTURE.filter((_, i) => (i + m) % 3 !== 0).map((t, i) => ({
+      sourceId: source.id,
+      sourceName: source.name,
+      sourceHomepage: source.homepage,
+      title: t,
+      link: `${source.homepage}/sample/m-${m}-${i}`,
+      publishedAt: new Date(now - (i * 41 + m * 11 + 9) * 60 * 1000).toISOString(),
+      summary: "Sample summary used only for checking the layout in development.",
+    }));
+  }
   FIXTURE_STORIES.forEach((story, i) => {
     // Each outlet covers a different slice so some stories get multi-outlet coverage.
     const takes = story.titles.length > 1 ? (i + idx) % 2 === 0 || idx < story.titles.length : (i + idx) % 5 === 0;
@@ -147,10 +171,20 @@ async function getOne(source: Source): Promise<SourceResult> {
 }
 
 export async function fetchSourcesDetailed(sourceIds?: string[]): Promise<SourceResult[]> {
-  const selected = sourceIds?.length
+  const selected: Source[] = sourceIds?.length
     ? NEWS_SOURCES.filter((s) => sourceIds.includes(s.id))
     : NEWS_SOURCES;
   return Promise.all(selected.map((source) => getOne(source)));
+}
+
+export async function fetchMilitaryDetailed(): Promise<SourceResult[]> {
+  return Promise.all(MILITARY_SOURCES.map((source) => getOne(source)));
+}
+
+// Every outlet, general and military, for matching situations and topics.
+export async function fetchEverything(): Promise<{ results: SourceResult[]; militaryIds: Set<string> }> {
+  const [general, military] = await Promise.all([fetchSourcesDetailed(), fetchMilitaryDetailed()]);
+  return { results: [...general, ...military], militaryIds: new Set(military.map((r) => r.id)) };
 }
 
 export async function fetchSourceNews(sourceIds?: string[]): Promise<NewsItem[]> {
