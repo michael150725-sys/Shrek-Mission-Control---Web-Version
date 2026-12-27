@@ -1,12 +1,12 @@
-import { shortDate } from "@/lib/format";
+import { addDays, etDay, shortDate } from "@/lib/format";
 import type { Snap } from "./TrendChart";
 
 const DAYS = 60;
 
 function lastDays(n: number): string[] {
   const out: string[] = [];
-  const now = Date.now();
-  for (let i = n - 1; i >= 0; i--) out.push(new Date(now - i * 86400000).toISOString().slice(0, 10));
+  const today = etDay();
+  for (let i = n - 1; i >= 0; i--) out.push(addDays(today, -i));
   return out;
 }
 

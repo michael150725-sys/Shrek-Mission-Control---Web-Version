@@ -3,7 +3,7 @@ import { clusterStories, type Story } from "./cluster";
 import { buildMatcher, itemMatches } from "./match";
 import { fetchEverything, filterLastHours } from "./news-utils";
 import type { NewsItem } from "./types";
-import { todayUtc } from "./api-helpers";
+import { etDay } from "./format";
 
 export type Situation = {
   id: string;
@@ -59,11 +59,11 @@ export async function loadHiddenMap(db: SupabaseClient): Promise<Map<string, Set
 // Records today's coverage for EVERY situation, archived ones included, so history keeps building.
 // If the day already has a row with a higher count, it is kept (a later run with fewer fresh
 // articles in the feeds shouldn't erase the day's peak). Stars and annotations are never touched.
-export async function snapshotAll(db: SupabaseClient, items: NewsItem[]): Promise<number> {
+export async function snapshotAll(db: SupabaseClient, items: NewsItem[], dayOverride?: string): Promise<number> {
   const { data: sits } = await db.from("situations").select("id, keywords, exclude_keywords");
   if (!sits?.length) return 0;
   const hiddenMap = await loadHiddenMap(db);
-  const day = todayUtc();
+  const day = dayOverride ?? etDay();
   const { data: existing } = await db.from("situation_snapshots").select("situation_id, article_count").eq("day", day);
   const prev = new Map((existing ?? []).map((r) => [r.situation_id as string, r.article_count as number]));
 

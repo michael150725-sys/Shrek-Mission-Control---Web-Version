@@ -27,7 +27,10 @@ The whole site sits behind a shared passcode. Visitors without a valid session c
 | `SESSION_SECRET` | A long random string, 32+ characters |
 | `SUPABASE_URL` | https://ftlbnhxhxhjxgiteoxyv.supabase.co |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (Project Settings, API Keys) |
-| `CRON_SECRET` | Optional. Any long random string. Lets the daily snapshot job run on a schedule |
+| `CRON_SECRET` | Optional. Any long random string. Lets the daily snapshot and money jobs run on a schedule |
+| `FEC_API_KEY` | Optional. Free key from api.data.gov. Without it a shared demo key is used |
+| `BARGO_API_KEY` | Optional but recommended. Free key from bargo.ai for congressional trades |
+| `FINNHUB_API_KEY` | Optional. Free key from finnhub.io for the market pills |
 | `NEXT_PUBLIC_REFRESH_SECONDS` | Optional, defaults to 900 |
 
 `.env.example` lists the same names with no values.
@@ -53,3 +56,22 @@ The trend line, timeline, and heat strip measure coverage intensity (how many ma
 ## Military feeds
 
 Feed addresses live in `lib/military-sources.ts`. A feed that does not respond is skipped, and the footer status names it, so a bad address never breaks the page.
+
+## Follow the Money (pass 1)
+
+The Money tab shows the most active congressional stock traders (top 5 per party, chosen by disclosed trade count only), a profile page for any sitting member of Congress, a chart of who holds U.S. wealth, and a President and Vice President section. The pill bar at the bottom of every page shows the national debt, three market funds, the top 1% wealth share, and new congressional trades this week.
+
+Sources and limits:
+- Stock trades come from Bargo (https://www.bargo.ai), which republishes House Clerk and Senate filings. It covers roughly the last 3 months. A visible "Data via Bargo" credit is required and is shown on the Money page and in the pill bar. Their terms are unclear about keeping records in a database, so everything from Bargo is held only as a short cache (about a day). Consider emailing them to confirm.
+- Campaign money comes from the FEC (api.open.fec.gov). Donor employers cover itemized contributions only (over $200).
+- Wealth shares come from the Federal Reserve Distributional Financial Accounts through FRED CSV downloads (quarterly).
+- National debt comes from the U.S. Treasury Debt to the Penny API.
+- Market pills use the SPY, DIA and QQQ funds as stand-ins for the three indexes, because the free Finnhub plan has no index values.
+- President and Vice President show names and links to the official filings. No wealth numbers are shown until they can be added by hand with a link to the exact filing.
+- Members are matched between data sets by chamber, state and last name. If a match is unclear the trader is left out rather than guessed.
+
+Caching: outside responses are cached in memory and in the Supabase table fm_cache (server only). If a source fails, the last saved copy is shown with a note. A daily job (/api/cron/money, 10:00 UTC) warms the cache.
+
+## Time zone
+
+Daily snapshots and the coverage heat strip use U.S. Eastern time (America/New_York), including daylight saving changes. The snapshot job runs at 04:30 UTC, which is 11:30 PM or 12:30 AM Eastern, and labels the snapshot with the Eastern day that just ended.

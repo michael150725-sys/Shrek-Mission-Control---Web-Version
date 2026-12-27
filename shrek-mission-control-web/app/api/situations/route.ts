@@ -1,3 +1,4 @@
+import { addDays, etDay } from "@/lib/format";
 import { NextRequest, NextResponse } from "next/server";
 import { bad, clip, db, notJson, readJson, storageDown, storageError } from "@/lib/api-helpers";
 import { parseKeywordList } from "@/lib/match";
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
   }
 
   const hiddenMap = await loadHiddenMap(client);
-  const since = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+  const since = addDays(etDay(), -14);
   const { data: snaps } = await client
     .from("situation_snapshots")
     .select("situation_id, day, article_count")

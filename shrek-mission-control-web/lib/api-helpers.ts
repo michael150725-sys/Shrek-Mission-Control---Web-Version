@@ -27,4 +27,4 @@ export const db = () => getSupabase();
 export const clip = (value: unknown, max: number): string | null =>
   typeof value === "string" ? value.trim().slice(0, max) : null;
 
-export const todayUtc = () => new Date().toISOString().slice(0, 10);
+export { etDay as todayEt } from "./format";
