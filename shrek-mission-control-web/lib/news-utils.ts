@@ -62,18 +62,38 @@ const inflight = new Map<string, Promise<SourceResult>>();
 
 type Source = (typeof NEWS_SOURCES)[number];
 
+const FIXTURE_STORIES: { titles: string[]; summary: string }[] = [
+  { titles: ["Senate passes stopgap spending bill to avert government shutdown", "US Senate passes stopgap bill averting government shutdown", "Senate approves stopgap spending bill, averting shutdown at deadline", "Stopgap spending bill passes Senate to avert government shutdown"], summary: "The chamber voted late in the evening after weeks of negotiation over funding levels and policy riders." },
+  { titles: ["Iran talks stall as sanctions deadline looms", "Iran nuclear talks stall with sanctions deadline looming", "Talks with Iran stall as sanctions deadline approaches"], summary: "Negotiators from several countries said gaps remain on enrichment limits and inspections." },
+  { titles: ["Winter storm hits Northeast, thousands without power", "Winter storm slams Northeast leaving thousands without power"], summary: "Utilities warned that restoration could take days in the hardest hit counties." },
+  { titles: ["Veterans Affairs announces new claims processing backlog numbers"], summary: "The department said the backlog fell for the third straight month." },
+  { titles: ["Pentagon unveils plan to modernize aging shipyards"], summary: "Officials said the multiyear effort would be funded through a mix of new and existing appropriations." },
+  { titles: ["Federal Reserve officials signal patience on interest rate cuts"], summary: "Minutes from the latest meeting showed members split on how quickly inflation is cooling." },
+  { titles: ["Supreme Court agrees to hear challenge to federal agency powers"], summary: "Arguments are expected this spring with a decision by the end of June." },
+  { titles: ["Ukraine reports overnight drone attacks on energy sites"], summary: "Officials said air defenses intercepted most of the incoming drones." },
+];
+
 function fixtureItems(source: Source): NewsItem[] {
   // Development only: lets the layout be checked without network access.
   const now = Date.now();
-  return Array.from({ length: 6 }, (_, i) => ({
-    sourceId: source.id,
-    sourceName: source.name,
-    sourceHomepage: source.homepage,
-    title: `${source.name} sample headline number ${i + 1} about a developing story`,
-    link: `${source.homepage}/sample-${i + 1}`,
-    publishedAt: new Date(now - (i * 47 + 5) * 60 * 1000).toISOString(),
-    summary: "Sample summary text used only for checking the layout in development.",
-  }));
+  const idx = NEWS_SOURCES.findIndex((s) => s.id === source.id);
+  const out: NewsItem[] = [];
+  FIXTURE_STORIES.forEach((story, i) => {
+    // Each outlet covers a different slice so some stories get multi-outlet coverage.
+    const takes = story.titles.length > 1 ? (i + idx) % 2 === 0 || idx < story.titles.length : (i + idx) % 5 === 0;
+    if (!takes) return;
+    const title = story.titles[idx % story.titles.length];
+    out.push({
+      sourceId: source.id,
+      sourceName: source.name,
+      sourceHomepage: source.homepage,
+      title,
+      link: `${source.homepage}/sample/${i}-${idx}`,
+      publishedAt: new Date(now - (i * 53 + idx * 7 + 6) * 60 * 1000).toISOString(),
+      summary: story.summary,
+    });
+  });
+  return out;
 }
 
 async function fetchOne(source: Source): Promise<SourceResult> {

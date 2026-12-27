@@ -4,9 +4,13 @@ A private news and research dashboard. Next.js 16 (App Router), deployed on Verc
 
 ## Tabs
 
-- Dashboard: 24-hour rollup and per-outlet headline feeds from 8 outlets
+- Dashboard: 24-hour rollup ranked by how many outlets cover a story (no AI), with numbered source links, plus per-outlet headline feeds from 8 outlets and a pin button on every article
 - Military: placeholder (currently shows the U.S./Iran board); situation cards are next
 - Follow the Money, Studio, Resources: placeholders for upcoming builds
+
+## Themes
+
+Night Desk, Command Brief, Patriot, Harbor, and Foundry, each with dark and light modes and three text sizes. Saved per browser.
 
 ## Access
 

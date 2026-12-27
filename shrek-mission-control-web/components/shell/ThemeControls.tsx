@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Moon, Sun, Type } from "lucide-react";
 
-type Theme = "night" | "brief";
+type Theme = "night" | "brief" | "patriot" | "harbor" | "foundry";
 type Mode = "dark" | "light";
 type Size = "s" | "m" | "l";
 
@@ -52,6 +52,9 @@ export default function ThemeControls() {
       >
         <option value="night">Night Desk</option>
         <option value="brief">Command Brief</option>
+        <option value="patriot">Patriot</option>
+        <option value="harbor">Harbor</option>
+        <option value="foundry">Foundry</option>
       </select>
       <button
         className="icon-btn"
