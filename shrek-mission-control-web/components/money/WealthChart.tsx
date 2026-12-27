@@ -146,6 +146,7 @@ export default function WealthChart() {
         Share of all U.S. household net worth. Source: Federal Reserve Distributional Financial Accounts, through FRED. Latest quarter: {quarterLabel(dates[n - 1])}.
         {stale ? " Showing the last saved copy because the source did not respond." : ""}
       </p>
+      <p className="meta small">This product uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</p>
       <details className="table-view">
         <summary>View as table</summary>
         <table>

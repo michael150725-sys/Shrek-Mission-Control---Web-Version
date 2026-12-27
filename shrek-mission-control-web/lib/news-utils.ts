@@ -130,15 +130,22 @@ async function fetchOne(source: Source): Promise<SourceResult> {
   try {
     const xml = await fetchFeedXml(feedUrl);
     const feed = await parser.parseString(xml);
+    const suffix = source.googleSourceName ? ` - ${source.googleSourceName}` : "";
     const cleanTitle = (raw?: string) => {
       const t = raw?.trim() || "Untitled";
-      if (!source.viaGoogleNews) return t;
-      const cut = t.lastIndexOf(" - ");
-      return cut > 10 ? t.slice(0, cut).trim() : t;
+      return suffix && t.endsWith(suffix) ? t.slice(0, -suffix.length).trim() : t;
+    };
+    const titleOk = (raw?: string) => {
+      if (!source.viaGoogleNews) return true;
+      const t = raw?.trim() ?? "";
+      if (suffix && !t.endsWith(suffix)) return false;
+      const clean = cleanTitle(t);
+      return clean.length >= 8 && !(source.skipTitle && source.skipTitle.test(clean));
     };
     const cutoff = source.viaGoogleNews ? Date.now() - 30 * 86400000 : 0;
     const items = (feed.items ?? [])
       .filter((item) => !cutoff || new Date(item.isoDate || item.pubDate || 0).getTime() >= cutoff)
+      .filter((item) => titleOk(item.title))
       .slice(0, 15)
       .map(
         (item) =>
