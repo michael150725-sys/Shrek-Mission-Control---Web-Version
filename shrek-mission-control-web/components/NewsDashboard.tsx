@@ -71,19 +71,21 @@ export default function NewsDashboard() {
 
   return (
     <div className="stack">
-      <section className="grid-main">
+      <section>
         <div className="card accent-card accent-blue">
           <div className="toolbar">
             <div>
-              <h2>24-hour U.S. politics and world-event summary</h2>
+              <h2>24-hour rollup</h2>
               <p className="meta">
-                AI-style rollup of the major developments your feed set surfaced
-                in the past day.
+                Headlines your feeds surfaced over the past day. A ranked version with source links is coming next.
               </p>
             </div>
-            <button className="btn" onClick={() => void load()}>
-              <RefreshCcw size={16} /> Refresh
-            </button>
+            <div className="toolbar-right">
+              <span className="small">Updated {formatDate(summary?.generatedAt)}</span>
+              <button className="btn" onClick={() => void load()}>
+                <RefreshCcw size={16} /> Refresh
+              </button>
+            </div>
           </div>
           <div className="summary-box">
             {loading
@@ -91,39 +93,8 @@ export default function NewsDashboard() {
               : (summary?.summary ?? "No summary available.")}
           </div>
           <p className="small">
-            Based on {summary?.basedOnCount ?? 0} articles. Last updated{" "}
-            {formatDate(summary?.generatedAt)}.
+            Based on {summary?.basedOnCount ?? 0} articles. Refreshes automatically every {refreshSeconds / 60} minutes.
           </p>
-        </div>
-
-        <div className="card accent-card accent-green">
-          <h2>Feed status</h2>
-          <p className="meta">
-            The dashboard is using server-side feed fetching so the browser does
-            not get blocked by the usual cross-site mess. Tiny web goblins hate
-            that.
-          </p>
-          <div className="stack">
-            <div>
-              <div className="pill">
-                {news?.count ?? 0} articles in last 24 hours
-              </div>
-            </div>
-            <div>
-              <h3>Included sources</h3>
-              <p className="small">
-                The Hill, Al Jazeera, ABC News, NBC News, AP News, POLITICO,
-                Axios.
-              </p>
-            </div>
-            <div>
-              <h3>Refresh cadence</h3>
-              <p className="small">
-                Automatic refresh every {refreshSeconds / 60} minutes. Use the
-                button above to refresh immediately.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 

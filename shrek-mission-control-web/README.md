@@ -1,59 +1,42 @@
-# Shrek's Mission Control Center
+# AngryMaleVet Mission Control
 
-A Next.js news dashboard that pulls live RSS feeds from multiple sources into
-one screen, with:
+A private news and research dashboard. Next.js 16 (App Router), deployed on Vercel (free Hobby plan), with Supabase for saved data.
 
-- A main dashboard with source tiles and clickable article cards.
-- A 24-hour fallback summary rollup (no AI key required).
-- A dedicated U.S./Iran page with a daily rollup, a past-6-hours rollup, and
-  a notes panel.
-- A social media tab with official platform links for each source.
+## Tabs
 
-## Deploying to Vercel (recommended)
+- Dashboard: 24-hour rollup and per-outlet headline feeds from 8 outlets
+- Military: placeholder (currently shows the U.S./Iran board); situation cards are next
+- Follow the Money, Studio, Resources: placeholders for upcoming builds
 
-This app is built to run as a normal website on Vercel — no Electron, no
-desktop install. Anyone with the URL can open it in a browser on Mac,
-Windows, or mobile.
+## Access
 
-1. Push this project to a GitHub repository.
-2. Go to https://vercel.com, sign in, and click **Add New Project**.
-3. Import the GitHub repo. Vercel auto-detects Next.js — no config needed.
-4. Click **Deploy**.
-5. Once deployed, Vercel gives you a public URL (e.g.
-   `https://your-project.vercel.app`). Share that link — that's it.
+The whole site sits behind a shared passcode. Visitors without a valid session cookie are redirected to /login, and all API routes return 401. If the passcode settings are missing, nothing is let in.
 
-### Optional environment variable
+- 5 wrong tries from one address locks that address out for 15 minutes
+- Changing `APP_PASSCODE` signs everyone out
 
-- `NEXT_PUBLIC_REFRESH_SECONDS` — how often the dashboard auto-refreshes, in
-  seconds. Defaults to 900 (15 minutes). Set this in Vercel under
-  **Settings > Environment Variables** if you want to change it.
+## Environment variables (set in Vercel, never commit)
+
+| Name | What it is |
+| --- | --- |
+| `APP_PASSCODE` | The passcode you choose |
+| `SESSION_SECRET` | A long random string, 32+ characters |
+| `SUPABASE_URL` | https://ftlbnhxhxhjxgiteoxyv.supabase.co |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (Project Settings, API Keys) |
+| `NEXT_PUBLIC_REFRESH_SECONDS` | Optional, defaults to 900 |
+
+`.env.example` lists the same names with no values.
 
 ## Local development
 
-```bash
+```
 npm install
+cp .env.example .env.local   # fill in values
 npm run dev
 ```
 
-Then open http://localhost:3000
+Set `NEWS_FIXTURE=1` in `.env.local` to show sample headlines when feeds are unreachable. This is ignored in production.
 
-## News sources
+## Database
 
-Configured in `lib/sources.ts`. Currently: The Hill, ABC News, NBC News,
-Axios, NPR, Reuters, AP News, and POLITICO. To change the lineup, edit that
-file — each source needs an `id`, `name`, `homepage`, an RSS feed URL, and
-(optionally) social links and U.S./Iran keyword matches for the Iran page
-filter.
-
-## Notes panel
-
-The U.S./Iran page's notes panel saves to the browser's local storage. Notes
-are per-device/per-browser — they won't sync between, say, a phone and a
-laptop.
-
-## Social media tab
-
-This tab is a launcher with official platform links per source, not a live
-feed puller. Real-time post ingestion from Facebook, X, Instagram, TikTok,
-etc. requires official platform APIs or a paid aggregation service, which
-isn't included here.
+Two tables, both with row level security on and no public policies (server access only): `pins` and `login_attempts`.
